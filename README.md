@@ -1,6 +1,6 @@
 # Black Friday MCP
 
-An agent-first Black Friday deal feed for shoppers in Greece, served as a **remote MCP server** with `llms.txt`, copy-ready prompts and a fast web UI.
+An agent-first Black Friday deal feed for shoppers in Greece, from Greek and international shops, served as a **remote MCP server** with `llms.txt`, copy-ready prompts and a fast web UI.
 
 Agents discover and filter deals here, verify prices and build the cart with Skroutz's own **Skroutz Shopping** MCP connector, and the human does the paying. Nothing in this project can make a purchase.
 
@@ -104,7 +104,7 @@ Nothing is written to disk and nothing should ever be committed.
 ### Security notes
 
 - **Use a dedicated Skroutz account.** The Skroutz connector's scope also covers carts, orders and addresses. This app only ever calls `search_deals` (see `lib/providers/skroutz/index.ts`), but the token itself is powerful, so don't use your personal account.
-- **BestPrice rate limits.** Its free tier caps unidentified clients per day (HTTP 429). The provider identifies itself, spends about 55 calls per refresh and refreshes every 6h. For hourly data contact feedback@bestprice.gr.
+- **BestPrice rate limits.** Its free tier caps unidentified clients per day (HTTP 429). The provider identifies itself, spends about 90 calls per refresh and refreshes every 6h. For hourly data contact feedback@bestprice.gr.
 - Skroutz rotates refresh tokens; the newest one is stored AES-256-GCM encrypted (key derived from `ADMIN_SECRET`) under an unguessable Blob path. Rotating `ADMIN_SECRET` means re-running the sign-in script.
 - `POST /api/refresh` (Bearer `ADMIN_SECRET`, or the form on `/admin`) forces a rebuild on the next request. The hourly refresh is request-driven; to guarantee it without traffic, call that endpoint from any scheduler.
 

@@ -33,7 +33,7 @@ async function Status({ searchParams }: { searchParams: Promise<{ msg?: string }
           <form method="post" action="/api/refresh" style={{ display: "grid", gap: 10 }}>
             <label className="fld"><span>Password</span><input name="password" type="password" required autoComplete="current-password" style={{ width: "100%", textAlign: "left" }} /></label>
             <div className="row"><button className="btn pri" type="submit">Refresh prices now</button></div>
-            <p className="hint">Prices refresh automatically (Skroutz about hourly, BestPrice every 6h). This forces a rebuild of every source on the next page load.</p>
+            <p className="hint">Prices refresh automatically (Skroutz and eBay about hourly, BestPrice every 6h). This forces a rebuild of every source on the next page load.</p>
           </form>
         </div>
       )}

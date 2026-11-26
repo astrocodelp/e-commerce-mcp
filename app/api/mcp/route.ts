@@ -19,13 +19,13 @@ const handler = createMcpHandler(
   (server) => {
     server.registerTool("search_deals", {
       title: "Search Black Friday deals",
-      description: `Search live Black Friday deals from every source (Skroutz, BestPrice, ...) with filters and sorting. Read-only. In clients that support MCP Apps this renders product cards with images and an add-to-basket button. ${VERIFY}`,
+      description: `Search live Black Friday deals from every source (Skroutz, BestPrice, eBay, ...) with filters and sorting. Read-only. In clients that support MCP Apps this renders product cards with images and an add-to-basket button. ${VERIFY}`,
       _meta: uiMeta,
       inputSchema: z.object({
         query: z.string().optional().describe("Free text, e.g. 'sony headphones'"),
         category: z.string().optional().describe("Category key from list_categories, e.g. 'tv'"),
         brand: z.string().optional().describe("Exact brand from list_brands, e.g. 'Sony'"),
-        source: z.string().optional().describe("Source id from list_sources, e.g. 'skroutz' or 'bestprice'"),
+        source: z.string().optional().describe("Source id from list_sources, e.g. 'skroutz', 'bestprice' or 'ebay'"),
         shop: z.string().optional().describe("Retailer name from list_shops, e.g. 'Plaisio' (only some sources report the shop)"),
         min_price: z.number().optional().describe("EUR"), max_price: z.number().optional().describe("EUR"),
         min_discount: z.number().min(0).max(95).optional().describe("Minimum discount percent"),

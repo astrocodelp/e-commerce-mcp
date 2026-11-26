@@ -37,7 +37,7 @@ export function Shell({ initial }: { initial: Snapshot }) {
       <main className="wrap" id="top">
         <section className="hero">
           <div>
-            <span className="eyebrow">Agent-first · Deals for Greece</span>
+            <span className="eyebrow">Agent-first · Greek and global deals</span>
             <h1>Black Friday, <em>built for agents.</em></h1>
             <p className="lede">Compare deals from {snap.sources.map(x => x.name).join(", ")} in one MCP. Your agent can find offers, check current prices and fill a Skroutz cart. You handle checkout.</p>
             <div className="stats">
