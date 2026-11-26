@@ -5,11 +5,12 @@ import { RateLimitedError, type Provider } from "./types";
 
 export const MCP_URL = process.env.BESTPRICE_MCP_URL ?? "https://mcp.bestprice.gr/mcp";
 // BestPrice's free tier caps unidentified clients per day, so this provider is deliberately frugal:
-// about 55 calls per refresh and one refresh per BESTPRICE_REFRESH_SECONDS (default 6h). For hourly data,
+// about 90 calls per refresh and one refresh per BESTPRICE_REFRESH_SECONDS (default 6h). For hourly data,
 // ask BestPrice for data access (feedback@bestprice.gr) and set BESTPRICE_REFRESH_SECONDS=3600.
-const QUERIES = ["smartphone", "ακουστικά bluetooth", "smart tv oled", "laptop", "smartwatch", "tablet", "gaming monitor", "πλυντήριο ρούχων", "ρομποτική σκούπα", "ssd"];
-const MAX_PRODUCTS = 40;      // price-history lookups per refresh
-const MAX_OFFER_LOOKUPS = 12; // merchant lookups for the best deals
+const QUERIES = ["smartphone", "ακουστικά bluetooth", "smart tv oled", "laptop", "smartwatch", "tablet", "gaming monitor", "πλυντήριο ρούχων", "ρομποτική σκούπα", "ssd",
+  "air fryer", "ψυγείο", "κλιματιστικό inverter", "κονσόλα playstation", "ηχείο bluetooth", "καφετιέρα espresso"];
+const MAX_PRODUCTS = 60;      // price-history lookups per refresh (hard cap; total stays under ~95 calls per 6h refresh)
+const MAX_OFFER_LOOKUPS = 16; // merchant lookups for the best deals
 const MIN_DISCOUNT = 3;       // % below the 180-day median to count as a deal
 const MIN_PRICE = 15;         // below this, medians are too noisy to call it a deal
 const CLIENT = { "x-mcp-client-name": "blackfriday-mcp" }; // BestPrice asks clients to identify themselves

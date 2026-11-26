@@ -1,18 +1,34 @@
+import { UA } from "../http";
 import type { Deal } from "../types";
 import { isEbayUrl, isImageUrl } from "../ui/links";
 import { RateLimitedError, type Provider } from "./types";
 
 const API = "https://api.ebay.com";
-const CATEGORIES = [
-  ["9355", "smartphones"],
-  ["112529", "audio"],
-  ["175672", "laptops"],
-  ["171485", "tablets"],
-  ["139971", "gaming"],
-  ["31388", "cameras"],
-  ["80053", "monitors"],
-  ["220", "toys"],
-] as const;
+// Politeness budget: 18 searches per hourly refresh (~430 Browse calls a day, far below eBay's default 5,000/day),
+// run one at a time with a short pause. A 429 stops the refresh and backs off; a 401/403 stops it at once.
+type Search = { category: string; categoryId?: string; q?: string };
+const SEARCHES: Search[] = [
+  { categoryId: "9355", category: "smartphones" },
+  { categoryId: "112529", category: "audio" },
+  { categoryId: "175672", category: "laptops" },
+  { categoryId: "171485", category: "tablets" },
+  { categoryId: "139971", category: "gaming" },
+  { categoryId: "31388", category: "cameras" },
+  { categoryId: "80053", category: "monitors" },
+  { categoryId: "220", category: "toys" },
+  { q: "smart tv", category: "tv" },
+  { q: "smartwatch", category: "smartwatches" },
+  { q: "soundbar", category: "audio" },
+  { q: "robot vacuum", category: "robot-vacuums" },
+  { q: "air fryer", category: "kitchen" },
+  { q: "ssd", category: "storage" },
+  { q: "gaming headset", category: "gaming" },
+  { q: "bluetooth speaker", category: "audio" },
+  { q: "electric toothbrush", category: "beauty" },
+  { q: "coffee machine", category: "kitchen" },
+];
+const PAUSE_MS = Number(process.env.EBAY_CALL_DELAY_MS ?? 250);
+const pause = (ms: number) => (ms > 0 ? new Promise(r => setTimeout(r, ms)) : Promise.resolve());
 
 type Money = { value?: string; currency?: string };
 type Item = {
@@ -26,7 +42,7 @@ type Item = {
 };
 
 async function ebayJson<T>(path: string, init: RequestInit): Promise<T> {
-  const response = await fetch(API + path, { ...init, cache: "no-store", redirect: "error" });
+  const response = await fetch(API + path, { ...init, headers: { ...UA, ...(init.headers as Record<string, string>) }, cache: "no-store", redirect: "error" });
   if (response.status === 429) {
     const retry = response.headers.get("retry-after");
     const seconds = retry && /^\d+$/.test(retry) ? Number(retry) : (Date.parse(retry ?? "") - Date.now()) / 1000;
@@ -58,7 +74,7 @@ function toDeal(item: Item, category: string, fetchedAt: string): Deal | undefin
 
 export const ebay: Provider = {
   id: "ebay", name: "eBay", kind: "marketplace", homepage: "https://www.ebay.de",
-  cart: false, minDeals: 1, timeoutMs: 22_000,
+  cart: false, minDeals: 1, timeoutMs: 40_000,
   enabled: () => Boolean(process.env.EBAY_CLIENT_ID?.trim() && process.env.EBAY_CLIENT_SECRET?.trim()),
   async fetchDeals({ signal }) {
     const id = process.env.EBAY_CLIENT_ID?.trim();
@@ -76,25 +92,38 @@ export const ebay: Provider = {
 
     const deals = new Map<string, Deal>();
     const fetchedAt = new Date().toISOString();
-    for (const [categoryId, category] of CATEGORIES) {
+    let failed = 0;
+    for (const [i, search] of SEARCHES.entries()) {
       signal.throwIfAborted();
+      if (i > 0) await pause(PAUSE_MS);
       const params = new URLSearchParams({
-        category_ids: categoryId, limit: "100",
+        limit: "100",
         filter: "buyingOptions:{FIXED_PRICE},conditions:{NEW},deliveryCountry:GR",
       });
-      const { itemSummaries = [] } = await ebayJson<{ itemSummaries?: Item[] }>(`/buy/browse/v1/item_summary/search?${params}`, {
-        signal,
-        headers: {
-          authorization: `Bearer ${access_token}`,
-          "x-ebay-c-marketplace-id": "EBAY_DE",
-          "x-ebay-c-enduserctx": "contextualLocation=country%3DGR",
-        },
-      });
+      if (search.categoryId) params.set("category_ids", search.categoryId);
+      if (search.q) params.set("q", search.q);
+      let itemSummaries: Item[] = [];
+      try {
+        ({ itemSummaries = [] } = await ebayJson<{ itemSummaries?: Item[] }>(`/buy/browse/v1/item_summary/search?${params}`, {
+          signal,
+          headers: {
+            authorization: `Bearer ${access_token}`,
+            "x-ebay-c-marketplace-id": "EBAY_DE",
+            "x-ebay-c-enduserctx": "contextualLocation=country%3DGR",
+          },
+        }));
+      } catch (error) {
+        if (error instanceof RateLimitedError || signal.aborted || /HTTP 40[13]\b/.test(String((error as Error).message))) throw error; // stop on rate limits or credential problems
+        failed++; // one bad search (e.g. a 5xx) must not discard the others
+        console.warn(`[deals:ebay] search ${search.q ?? search.categoryId} failed:`, (error as Error).message);
+        continue;
+      }
       for (const item of itemSummaries) {
-        const deal = toDeal(item, category, fetchedAt);
+        const deal = toDeal(item, search.category, fetchedAt);
         if (deal && !deals.has(deal.id)) deals.set(deal.id, deal);
       }
     }
+    if (!deals.size && failed) throw new Error(`all eBay searches failed (${failed})`);
     return { deals: [...deals.values()] };
   },
 };

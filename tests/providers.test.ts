@@ -71,7 +71,7 @@ const run = () => provider.bestprice.fetchDeals({ signal: new AbortController().
 
 test("bestprice: turns price history into deals with a 180-day-median baseline and the cheapest shop", async () => {
   mode = "ok"; calls = 0; const { deals } = await run();
-  assert.ok(deals.length > 0 && calls <= 70, `budget respected (${calls} calls)`);
+  assert.ok(deals.length > 0 && calls <= 100, `budget respected (${calls} calls)`);
   assert.ok(deals.every(d => d.source === "bestprice" && d.baseline === "median_180d" && d.oldPrice > d.price));
   assert.equal(deals.find(d => d.shop)?.shop, "Public");
 });
