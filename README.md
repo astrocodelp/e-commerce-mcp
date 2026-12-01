@@ -1,6 +1,6 @@
-# Black Friday MCP
+# Offers MCP
 
-An agent-first Black Friday deal feed for shoppers in Greece, from Greek and international shops, served as a **remote MCP server** with `llms.txt`, copy-ready prompts and a fast web UI.
+An agent-first feed of year-round holiday and seasonal offers (Christmas, holiday sales, Black Friday and more) for shoppers in Greece, from Greek and international shops, served as a **remote MCP server** with `llms.txt`, copy-ready prompts and a fast web UI.
 
 Agents discover and filter deals here, verify prices and build the cart with Skroutz's own **Skroutz Shopping** MCP connector, and the human does the paying. Nothing in this project can make a purchase.
 
@@ -50,13 +50,13 @@ lib/deals-source.ts    providerSnapshot(id): "use cache" + cacheLife + cacheTag,
 Endpoint: `/api/mcp` (Streamable HTTP, no auth). Also: `/llms.txt`, `/llms-full.txt`, `/.well-known/mcp.json`, `/api/deals`, `/api/status`.
 
 ```bash
-claude mcp add --transport http blackfriday https://<your-site>/api/mcp
+claude mcp add --transport http offers https://<your-site>/api/mcp
 claude mcp add --transport http skroutz https://api.skroutz.gr/api/agents/mcp/shopping
 ```
 
 ## MCP App UI
 
-`search_deals`, `get_deal`, `compare_deals`, `build_shopping_plan` and `show_basket` also return structured data and point at a widget (`ui://blackfriday/deals.html`, source in `lib/ui/widget.ts`). Hosts that support [MCP Apps](https://modelcontextprotocol.io/extensions/apps) render product cards with images, source and category filters for the displayed results, sorting, a basket and a cart view. Other clients just get JSON.
+`search_deals`, `get_deal`, `compare_deals`, `build_shopping_plan` and `show_basket` also return structured data and point at a widget (`ui://offers/deals.html`, source in `lib/ui/widget.ts`). Hosts that support [MCP Apps](https://modelcontextprotocol.io/extensions/apps) render product cards with images, source and category filters for the displayed results, sorting, a basket and a cart view. Other clients just get JSON.
 
 The widget never buys and cannot touch the user's real cart (that needs the user's own sign-in). Its **Add to Skroutz cart** button asks the assistant to run the Skroutz Shopping connector's `add_to_cart`; the assistant then calls `show_basket` with the returned `cart_url`, and the widget shows **Go to Skroutz cart & pay**. Links and images are host-allowlisted (Skroutz, BestPrice) and everything is rendered with `textContent`.
 

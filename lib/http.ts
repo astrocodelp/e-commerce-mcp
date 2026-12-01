@@ -1,4 +1,4 @@
-export const UA = { "user-agent": "blackfriday-mcp/0.4 (+https://github.com/astrocodelp/e-commerce-mcp)" };
+export const UA = { "user-agent": "offers-mcp/0.4 (+https://github.com/astrocodelp/e-commerce-mcp)" };
 
 /** Runs `fn` over `items` with limited concurrency; stops starting new work once `signal` aborts. */
 export async function mapPool<T, R>(items: T[], size: number, fn: (item: T, i: number) => Promise<R>, signal?: AbortSignal): Promise<NonNullable<R>[]> {

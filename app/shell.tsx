@@ -30,7 +30,7 @@ export function Shell({ initial }: { initial: Snapshot }) {
   return (
     <>
       <header className="hdr"><div className="wrap">
-        <a className="logo" href="#top"><i>BF</i>Black Friday MCP</a><div className="spacer" />
+        <a className="logo" href="#top"><i>OF</i>Offers MCP</a><div className="spacer" />
         <nav className="nav" aria-label="Primary"><a href="#deals">Deals</a><a href="/prompts">Prompts</a><a href="/llms.txt">llms.txt</a></nav>
         <span className="live" title={`${detail}\nUpdated ${new Date(snap.updatedAt).toLocaleString()}`}><span className={`dot${live ? "" : " warn"}`} aria-hidden /><span>{label}</span><span className="t num">· {now ? ago(now - Date.parse(snap.updatedAt)) : "synced"}</span></span>
       </div></header>
@@ -38,7 +38,7 @@ export function Shell({ initial }: { initial: Snapshot }) {
         <section className="hero">
           <div>
             <span className="eyebrow">Agent-first · Greek and global deals</span>
-            <h1>Black Friday, <em>built for agents.</em></h1>
+            <h1>Holiday offers, <em>built for agents.</em></h1>
             <p className="lede">Compare deals from {snap.sources.map(x => x.name).join(", ")} in one MCP. Your agent can find offers, check current prices and fill a Skroutz cart. You handle checkout.</p>
             <div className="stats">
               <div className="stat"><b className="num">{stats.n}</b><span>{live ? "live deals" : "deals"}</span></div>

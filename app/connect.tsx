@@ -8,10 +8,10 @@ const BRIEF = "brief";
 /** Home page panel: pick your agent, copy its setup. */
 export function Connect() {
   const [id, setId] = useState("claude-code");
-  const [origin, setOrigin] = useState("https://blackfriday-mcp.vercel.app");
+  const [origin, setOrigin] = useState("https://offers-mcp.vercel.app");
   useEffect(() => setOrigin(window.location.origin), []);
   const url = `${origin}/api/mcp`;
-  const brief = `Read ${origin}/llms.txt first. Connect to the Black Friday MCP at ${url} (Streamable HTTP, no auth) and the Skroutz Shopping connector (OAuth).\n\n${SYSTEM_PROMPT}`;
+  const brief = `Read ${origin}/llms.txt first. Connect to the Offers MCP at ${url} (Streamable HTTP, no auth) and the Skroutz Shopping connector (OAuth).\n\n${SYSTEM_PROMPT}`;
   const c = id === BRIEF ? null : clientById(id);
   const text = c ? c.body(url) : brief;
   return (
@@ -33,7 +33,7 @@ export function Connect() {
 
 /** /agents page: every client at once. */
 export function ClientList() {
-  const [origin, setOrigin] = useState("https://blackfriday-mcp.vercel.app");
+  const [origin, setOrigin] = useState("https://offers-mcp.vercel.app");
   useEffect(() => setOrigin(window.location.origin), []);
   const url = `${origin}/api/mcp`;
   return (

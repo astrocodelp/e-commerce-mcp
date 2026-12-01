@@ -36,7 +36,7 @@ export class McpClient {
   }
 
   async init() {
-    const r = (await this.post("initialize", { protocolVersion: this.proto, capabilities: {}, clientInfo: { name: "blackfriday-mcp", version: "0.4.0" } })) as { protocolVersion?: string };
+    const r = (await this.post("initialize", { protocolVersion: this.proto, capabilities: {}, clientInfo: { name: "offers-mcp", version: "0.4.0" } })) as { protocolVersion?: string };
     if (r?.protocolVersion) this.proto = r.protocolVersion;
     await this.post("notifications/initialized", {}, true);
   }

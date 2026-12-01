@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping make this better. This project is an **agent-first Black Friday deal feed for Greece**: an open, read-only MCP server that merges deals from several sources, plus a fast web UI and an MCP App (inline product cards, basket and cart). Small, focused PRs are very welcome.
+Thanks for helping make this better. This project is an **agent-first holiday offers feed for Greece**: an open, read-only MCP server that merges deals from several sources, plus a fast web UI and an MCP App (inline product cards, basket and cart). Small, focused PRs are very welcome.
 
 ## Quick start
 
