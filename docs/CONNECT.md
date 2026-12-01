@@ -2,7 +2,7 @@
 
 <!-- Generated from lib/clients.ts by `npm run docs:connect`. Edit that file, not this one. -->
 
-The Black Friday MCP server is open and read-only: Streamable HTTP, no auth. Replace `YOUR-SITE` with your deployment (or use the public one). Add **Skroutz Shopping** too if you want the agent to fill a Skroutz cart. Config formats change, so each section links to the client's own docs.
+The Offers MCP server is open and read-only: Streamable HTTP, no auth. Replace `YOUR-SITE` with your deployment (or use the public one). Add **Skroutz Shopping** too if you want the agent to fill a Skroutz cart. Config formats change, so each section links to the client's own docs.
 
 ## Chat apps
 
@@ -10,7 +10,7 @@ The Black Friday MCP server is open and read-only: Streamable HTTP, no auth. Rep
 
 ```text
 Settings → Connectors → Add custom connector
-Name: Black Friday
+Name: Offers
 URL: https://YOUR-SITE.vercel.app/api/mcp
 
 Then add a second one for Skroutz (sign in when asked):
@@ -39,7 +39,7 @@ Needs Developer mode. Add the same URL as an app / connector; authentication: no
 ### Claude Code
 
 ```bash
-claude mcp add --transport http blackfriday https://YOUR-SITE.vercel.app/api/mcp
+claude mcp add --transport http offers https://YOUR-SITE.vercel.app/api/mcp
 claude mcp add --transport http skroutz https://api.skroutz.gr/api/agents/mcp/shopping
 ```
 
@@ -50,14 +50,14 @@ claude mcp add --transport http skroutz https://api.skroutz.gr/api/agents/mcp/sh
 File: `~/.codex/config.toml`
 
 ```toml
-[mcp_servers.blackfriday]
+[mcp_servers.offers]
 url = "https://YOUR-SITE.vercel.app/api/mcp"
 
 [mcp_servers.skroutz]
 url = "https://api.skroutz.gr/api/agents/mcp/shopping"
 
 # or from the shell:
-# codex mcp add blackfriday --url https://YOUR-SITE.vercel.app/api/mcp
+# codex mcp add offers --url https://YOUR-SITE.vercel.app/api/mcp
 ```
 
 [Client docs](https://developers.openai.com/codex/mcp)
@@ -69,7 +69,7 @@ File: `.cursor/mcp.json`
 ```json
 {
   "mcpServers": {
-    "blackfriday": {
+    "offers": {
       "url": "https://YOUR-SITE.vercel.app/api/mcp"
     },
     "skroutz": {
@@ -88,7 +88,7 @@ File: `.vscode/mcp.json`
 ```json
 {
   "servers": {
-    "blackfriday": {
+    "offers": {
       "type": "http",
       "url": "https://YOUR-SITE.vercel.app/api/mcp"
     },
@@ -109,7 +109,7 @@ File: `~/.codeium/windsurf/mcp_config.json`
 ```json
 {
   "mcpServers": {
-    "blackfriday": {
+    "offers": {
       "serverUrl": "https://YOUR-SITE.vercel.app/api/mcp"
     },
     "skroutz": {
@@ -128,7 +128,7 @@ File: `~/.gemini/settings.json`
 ```json
 {
   "mcpServers": {
-    "blackfriday": {
+    "offers": {
       "httpUrl": "https://YOUR-SITE.vercel.app/api/mcp"
     },
     "skroutz": {
@@ -147,7 +147,7 @@ File: `cline_mcp_settings.json`
 ```json
 {
   "mcpServers": {
-    "blackfriday": {
+    "offers": {
       "url": "https://YOUR-SITE.vercel.app/api/mcp",
       "type": "streamableHttp"
     },
@@ -168,7 +168,7 @@ File: `settings.json`
 ```json
 {
   "context_servers": {
-    "blackfriday": {
+    "offers": {
       "url": "https://YOUR-SITE.vercel.app/api/mcp"
     },
     "skroutz": {
@@ -190,8 +190,8 @@ const client = new OpenAI();
 
 const res = await client.responses.create({
   model: "gpt-5",
-  tools: [{ type: "mcp", server_label: "blackfriday", server_url: "https://YOUR-SITE.vercel.app/api/mcp", require_approval: "never" }],
-  input: "Find the 3 best Black Friday deals on headphones under €300.",
+  tools: [{ type: "mcp", server_label: "offers", server_url: "https://YOUR-SITE.vercel.app/api/mcp", require_approval: "never" }],
+  input: "Find the 3 best offers on headphones under €300.",
 });
 console.log(res.output_text);
 ```
@@ -206,8 +206,8 @@ const client = new OpenAI({ apiKey: process.env.XAI_API_KEY, baseURL: "https://a
 
 const res = await client.responses.create({
   model: "grok-4",
-  tools: [{ type: "mcp", server_label: "blackfriday", server_url: "https://YOUR-SITE.vercel.app/api/mcp" }],
-  input: "Find the 3 best Black Friday deals on headphones under €300.",
+  tools: [{ type: "mcp", server_label: "offers", server_url: "https://YOUR-SITE.vercel.app/api/mcp" }],
+  input: "Find the 3 best offers on headphones under €300.",
 });
 console.log(res.output_text);
 ```
@@ -223,7 +223,7 @@ File: `your client's MCP config`
 ```json
 {
   "mcpServers": {
-    "blackfriday": {
+    "offers": {
       "command": "npx",
       "args": [
         "-y",
@@ -252,7 +252,7 @@ File: `your client's MCP config`
 ```json
 {
   "mcpServers": {
-    "blackfriday": {
+    "offers": {
       "type": "http",
       "url": "https://YOUR-SITE.vercel.app/api/mcp"
     },
@@ -264,5 +264,5 @@ File: `your client's MCP config`
 }
 ```
 
-Streamable HTTP, no auth for the Black Friday server.
+Streamable HTTP, no auth for the Offers server.
 

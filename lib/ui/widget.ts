@@ -5,8 +5,8 @@ import { CATEGORY_LABELS } from "../types";
 //   ui/initialize, ui/notifications/tool-result (data in), ui/message + ui/open-link (actions out).
 // Also works with the ChatGPT Apps SDK bridge (window.openai) when that is what the host provides.
 // Everything from tool results is rendered with textContent (never innerHTML) and links are host-allowlisted.
-export const WIDGET_URI = "ui://blackfriday/deals.html";
-export const WIDGET_URI_OPENAI = "ui://blackfriday/deals-skybridge.html";
+export const WIDGET_URI = "ui://offers/deals.html";
+export const WIDGET_URI_OPENAI = "ui://offers/deals-skybridge.html";
 export const WIDGET_MIME = "text/html;profile=mcp-app";
 export const WIDGET_MIME_OPENAI = "text/html+skybridge";
 /** Image CDNs the widget may load from (Skroutz, BestPrice and eBay product images). */
@@ -14,7 +14,7 @@ export const WIDGET_CSP = { resourceDomains: ["https://*.pstatic.gr", "https://*
 
 export const WIDGET_HTML = String.raw`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark light"><title>Black Friday MCP</title>
+<meta name="color-scheme" content="dark light"><title>Offers MCP</title>
 <style>
 :root{--text:#f5f5f6;--muted:#a3a3ad;--faint:#7a7a86;--surface:#16161a;--surface2:#1d1d23;--line:rgba(255,255,255,.1);--accent:#ffd23f;--ink:#1a1405;--good:#4ade80;--r:14px;--ease:cubic-bezier(.23,1,.32,1)}
 html[data-theme=light]{--text:#17171a;--muted:#5b5b66;--faint:#85858f;--surface:#fff;--surface2:#f3f3f5;--line:rgba(0,0,0,.12);--accent:#f5b800;--good:#15803d}
@@ -275,7 +275,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   // ---------- start ----------
   if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) document.documentElement.setAttribute("data-theme", "light");
   render();
-  request("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "blackfriday-mcp-deals", version: "0.5.0" }, appCapabilities: {} })
+  request("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "offers-mcp-deals", version: "0.5.0" }, appCapabilities: {} })
     .then(function (r) { applyHost(r && r.hostContext); notify("ui/notifications/initialized"); })
     .catch(function () { notify("ui/notifications/initialized"); });
   if (window.openai && window.openai.toolOutput) onResult({ structuredContent: window.openai.toolOutput });

@@ -1,6 +1,6 @@
 import { PROMPTS, SYSTEM_PROMPT } from "@/lib/agent-copy";
 import { CopyButton } from "../copy";
-export const metadata = { title: "Prompts: Black Friday MCP" };
+export const metadata = { title: "Prompts: Offers MCP" };
 export default function Prompts() {
   return (
     <main className="wrap" style={{ padding: "40px 20px 80px", maxWidth: 820 }}>

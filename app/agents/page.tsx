@@ -1,5 +1,5 @@
 import { ClientList } from "../connect";
-export const metadata = { title: "Connect your agent: Black Friday MCP" };
+export const metadata = { title: "Connect your agent: Offers MCP" };
 export default function Agents() {
   return (
     <main className="wrap" style={{ padding: "40px 20px 80px", maxWidth: 820 }}>

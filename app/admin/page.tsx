@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { getSnapshot } from "@/lib/deals-source";
 import { readAuth } from "@/lib/store";
 
-export const metadata = { title: "Admin: Black Friday MCP", robots: { index: false, follow: false } };
+export const metadata = { title: "Admin: Offers MCP", robots: { index: false, follow: false } };
 const MSG: Record<string, string> = {
   refreshing: "Refresh requested. The next page load rebuilds prices from every source.", "wrong-password": "Wrong password.",
 };

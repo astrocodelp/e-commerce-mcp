@@ -1,5 +1,5 @@
 {
-  "name": "blackfriday-mcp",
+  "name": "offers-mcp",
   "version": "0.4.0",
   "private": true,
   "scripts": {
@@ -24,12 +24,14 @@
     "typescript": "^5.9.3",
     "zod": "^4.6.7"
   },
-  "description": "Agent-first Black Friday deal feed for Skroutz: remote MCP server, llms.txt and a fast web UI.",
+  "description": "Agent-first holiday offers feed for Skroutz: remote MCP server, llms.txt and a fast web UI.",
   "license": "MIT",
   "keywords": [
     "mcp",
     "model-context-protocol",
     "skroutz",
+    "offers",
+    "holiday-deals",
     "black-friday",
     "llms-txt",
     "nextjs"
@@ -41,7 +43,7 @@
     "type": "git",
     "url": "git+https://github.com/astrocodelp/e-commerce-mcp.git"
   },
-  "homepage": "https://blackfriday-mcp.vercel.app",
+  "homepage": "https://offers-mcp.vercel.app",
   "bugs": {
     "url": "https://github.com/astrocodelp/e-commerce-mcp/issues"
   },

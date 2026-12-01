@@ -11,7 +11,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { exec } from "node:child_process";
 
 const ISSUER = "https://www.skroutz.gr", MCP = "https://api.skroutz.gr/api/agents/mcp/shopping", SCOPE = "shopping_mcp";
-const UA = { "user-agent": "blackfriday-mcp-setup/0.3" };
+const UA = { "user-agent": "offers-mcp-setup/0.3" };
 const b64 = b => b.toString("base64url");
 
 const meta = await (await fetch(`${ISSUER}/.well-known/oauth-authorization-server`, { headers: UA })).json();
@@ -32,7 +32,7 @@ const redirectUri = `http://127.0.0.1:${server.address().port}/callback`;
 
 const reg = await fetch(meta.registration_endpoint, {
   method: "POST", headers: { ...UA, "content-type": "application/json" },
-  body: JSON.stringify({ client_name: "Black Friday MCP", redirect_uris: [redirectUri], grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], token_endpoint_auth_method: "client_secret_post", scope: SCOPE }),
+  body: JSON.stringify({ client_name: "Offers MCP", redirect_uris: [redirectUri], grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], token_endpoint_auth_method: "client_secret_post", scope: SCOPE }),
 });
 if (!reg.ok) { console.error("Client registration failed:", reg.status, await reg.text()); process.exit(1); }
 const { client_id, client_secret } = await reg.json();

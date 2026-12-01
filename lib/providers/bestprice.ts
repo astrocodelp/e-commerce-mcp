@@ -13,7 +13,7 @@ const MAX_PRODUCTS = 60;      // price-history lookups per refresh (hard cap; to
 const MAX_OFFER_LOOKUPS = 16; // merchant lookups for the best deals
 const MIN_DISCOUNT = 3;       // % below the 180-day median to count as a deal
 const MIN_PRICE = 15;         // below this, medians are too noisy to call it a deal
-const CLIENT = { "x-mcp-client-name": "blackfriday-mcp" }; // BestPrice asks clients to identify themselves
+const CLIENT = { "x-mcp-client-name": "offers-mcp" }; // BestPrice asks clients to identify themselves
 
 // BestPrice category title -> our category slug (Greek or English titles); unmatched titles fall back to their slug.
 const CATEGORY_RULES: [RegExp, string][] = [

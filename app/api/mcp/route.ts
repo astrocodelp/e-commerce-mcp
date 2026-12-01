@@ -18,8 +18,8 @@ const VERIFY = "Prices come from live sources at updatedAt. Each deal has a `ver
 const handler = createMcpHandler(
   (server) => {
     server.registerTool("search_deals", {
-      title: "Search Black Friday deals",
-      description: `Search live Black Friday deals from every source (Skroutz, BestPrice, eBay, ...) with filters and sorting. Read-only. In clients that support MCP Apps this renders product cards with images and an add-to-basket button. ${VERIFY}`,
+      title: "Search offers",
+      description: `Search live offers and deals from every source (Skroutz, BestPrice, eBay, ...) with filters and sorting. Read-only. In clients that support MCP Apps this renders product cards with images and an add-to-basket button. ${VERIFY}`,
       _meta: uiMeta,
       inputSchema: z.object({
         query: z.string().optional().describe("Free text, e.g. 'sony headphones'"),
@@ -62,7 +62,7 @@ const handler = createMcpHandler(
       async () => json(facets((await getSnapshot()).deals).brands));
     server.registerTool("list_shops", { title: "List shops", description: "Retailers (e.g. Plaisio, Kotsovolos, Public) that sources report for their deals, with deal counts.", inputSchema: z.object({}), annotations },
       async () => json(facets((await getSnapshot()).deals).shops));
-    server.registerTool("list_campaigns", { title: "List campaigns", description: "Marketplace-wide Black Friday campaigns (cart rewards, interest-free installments).", inputSchema: z.object({}), annotations },
+    server.registerTool("list_campaigns", { title: "List campaigns", description: "Marketplace-wide seasonal campaigns (holiday sales, Black Friday, cart rewards, interest-free installments).", inputSchema: z.object({}), annotations },
       async () => { const s = await getSnapshot(); return json({ updatedAt: s.updatedAt, campaigns: s.campaigns }); });
     server.registerTool("get_freshness", { title: "Data freshness", description: "When prices were last fetched, per source.", inputSchema: z.object({}), annotations },
       async () => { const s = await getSnapshot(); return json({ updatedAt: s.updatedAt, ageSeconds: Math.round((Date.now() - Date.parse(s.updatedAt)) / 1000), deals: s.deals.length, status: overall(s.sources), sources: s.sources }); });
@@ -109,7 +109,7 @@ const handler = createMcpHandler(
 
     for (const [name, uri, mime] of [["deals-ui", WIDGET_URI, WIDGET_MIME], ["deals-ui-openai", WIDGET_URI_OPENAI, WIDGET_MIME_OPENAI]] as const) {
       const meta = { ui: { csp: WIDGET_CSP, prefersBorder: false }, "openai/widgetCSP": { resource_domains: WIDGET_CSP.resourceDomains, connect_domains: [] } };
-      server.registerResource(name, uri, { title: "Black Friday deals & basket", mimeType: mime, _meta: meta },
+      server.registerResource(name, uri, { title: "Offers & basket", mimeType: mime, _meta: meta },
         async (u) => ({ contents: [{ uri: u.href, mimeType: mime, text: WIDGET_HTML, _meta: meta }] }));
     }
 
@@ -121,6 +121,6 @@ const handler = createMcpHandler(
     server.registerResource("agent-instructions", "bf://instructions", { title: "Agent instructions", mimeType: "text/plain" },
       async (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/plain", text: SYSTEM_PROMPT }] }));
   },
-  { serverInfo: { name: "blackfriday-mcp", version: "0.5.0" } },
+  { serverInfo: { name: "offers-mcp", version: "0.5.0" } },
 );
 export { handler as GET, handler as POST, handler as DELETE };
