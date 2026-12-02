@@ -3,6 +3,8 @@ import type { Campaign, Deal } from "../types";
 export type FetchCtx = {
   /** Aborts when the provider's time budget is spent. Stop starting new calls and return what you have. */
   signal: AbortSignal;
+  /** Deals from this provider's previous snapshot, if any. Providers that accumulate over several refreshes can merge them; others ignore it. */
+  previous?: Deal[];
 };
 /** Throw this when the source says to back off; the cache honours `retryAfterSec` instead of retrying in minutes. */
 export class RateLimitedError extends Error { constructor(public retryAfterSec: number, msg = "rate limited") { super(msg); } }

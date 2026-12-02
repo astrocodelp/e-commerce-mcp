@@ -5,10 +5,43 @@ import { RateLimitedError, type Provider } from "./types";
 
 export const MCP_URL = process.env.BESTPRICE_MCP_URL ?? "https://mcp.bestprice.gr/mcp";
 // BestPrice's free tier caps unidentified clients per day, so this provider is deliberately frugal:
-// about 90 calls per refresh and one refresh per BESTPRICE_REFRESH_SECONDS (default 6h). For hourly data,
+// about 90 calls per refresh (one rotating slice of QUERIES) and one refresh per BESTPRICE_REFRESH_SECONDS (default 6h). For hourly data,
 // ask BestPrice for data access (feedback@bestprice.gr) and set BESTPRICE_REFRESH_SECONDS=3600.
-const QUERIES = ["smartphone", "ακουστικά bluetooth", "smart tv oled", "laptop", "smartwatch", "tablet", "gaming monitor", "πλυντήριο ρούχων", "ρομποτική σκούπα", "ssd",
-  "air fryer", "ψυγείο", "κλιματιστικό inverter", "κονσόλα playstation", "ηχείο bluetooth", "καφετιέρα espresso"];
+// 48 queries in 3 slices of 16: each 6h refresh searches one slice (rotating), so the whole list is covered every 18h
+// while the call budget per refresh stays the same. Deals found earlier are kept for 24h (see mergeRecent).
+export const QUERIES = [
+  // slice 0
+  "smartphone", "ακουστικά bluetooth", "smart tv oled", "laptop", "smartwatch", "tablet", "gaming monitor", "πλυντήριο ρούχων",
+  "ρομποτική σκούπα", "ssd", "air fryer", "ψυγείο", "κλιματιστικό inverter", "κονσόλα playstation", "ηχείο bluetooth", "καφετιέρα espresso",
+  // slice 1
+  "iphone", "samsung galaxy", "noise cancelling headphones", "airpods", "τηλεόραση 55 ιντσών 4k", "apple watch", "ipad", "gaming laptop",
+  "nintendo switch", "xbox series", "ηλεκτρική σκούπα", "πλυντήριο πιάτων", "ηλεκτρική κουζίνα φούρνος", "blender smoothie", "μηχανή espresso αυτόματη", "κάμερα δράσης gopro",
+  // slice 2
+  "lego", "παιχνίδια παιδικά", "άρωμα γυναικείο", "άρωμα ανδρικό", "σεσουάρ μαλλιών", "ξυριστική μηχανή", "ηλεκτρική οδοντόβουρτσα", "e-reader kindle",
+  "mirrorless camera", "power bank", "οθόνη υπολογιστή 27", "εξωτερικός σκληρός δίσκος", "router wifi 6", "ηχομπάρα soundbar", "ηλεκτρικό πατίνι", "ηλεκτρική κουβέρτα θερμάστρα",
+];
+export const SLICE_SIZE = 16;
+export const WINDOW_MS = 21_600_000;
+const KEEP_MS = 24 * 3_600_000; // deals from earlier refreshes stay listed this long
+const KEEP_CAP = 200;
+
+/** Which slice of `queries` to search in the 6-hour window containing `nowMs` (deterministic, rotates every window). */
+export function pickSlice<T>(queries: readonly T[], nowMs: number, size = SLICE_SIZE, windowMs = WINDOW_MS): T[] {
+  const slices = Math.max(1, Math.ceil(queries.length / size));
+  const i = Math.floor(nowMs / windowMs) % slices;
+  return queries.slice(i * size, (i + 1) * size);
+}
+
+/** Fresh deals plus previous ones younger than maxAgeMs (by fetchedAt); the newest per id wins; newest first, capped. */
+export function mergeRecent(fresh: Deal[], previous: Deal[] | undefined, nowMs: number, maxAgeMs = KEEP_MS, cap = KEEP_CAP): Deal[] {
+  const byId = new Map<string, Deal>();
+  const at = (d: Deal) => Date.parse(d.fetchedAt) || 0;
+  for (const d of [...(previous ?? []).filter(d => nowMs - at(d) < maxAgeMs && at(d) <= nowMs + 60_000), ...fresh]) {
+    const old = byId.get(d.id);
+    if (!old || at(d) >= at(old)) byId.set(d.id, d);
+  }
+  return [...byId.values()].sort((a, b) => at(b) - at(a) || b.discountPct - a.discountPct).slice(0, cap);
+}
 const MAX_PRODUCTS = 60;      // price-history lookups per refresh (hard cap; total stays under ~95 calls per 6h refresh)
 const MAX_OFFER_LOOKUPS = 16; // merchant lookups for the best deals
 const MIN_DISCOUNT = 3;       // % below the 180-day median to count as a deal
@@ -39,7 +72,7 @@ type Offers = { offers?: { merchant_name?: string | null; item_price?: number; a
 export const bestprice: Provider = {
   id: "bestprice", name: "BestPrice", kind: "comparison", homepage: "https://www.bestprice.gr", cart: false, minDeals: 5, timeoutMs: 50_000,
   refreshSeconds: Number(process.env.BESTPRICE_REFRESH_SECONDS) || 21_600,
-  async fetchDeals({ signal }) {
+  async fetchDeals({ signal, previous }) {
     // One controller so the first 429 stops every in-flight and queued call immediately.
     const stop = new AbortController(); const sig = AbortSignal.any([signal, stop.signal]);
     let limited: McpRateLimitError | null = null;
@@ -56,13 +89,13 @@ export const bestprice: Provider = {
     }
 
     const found = new Map<string, NonNullable<SearchResult["products"]>[number]>();
-    await mapPool(QUERIES, 3, q => guard(async () => {
+    await mapPool(pickSlice(QUERIES, Date.now()), 3, q => guard(async () => {
       for (const p of (await client.callJson<SearchResult>("search_products", { query: q, limit: 8 })).products ?? []) if (p.price_from && p.price_from >= MIN_PRICE && p.availability === "available") found.set(p.product_id, p);
     }), sig);
     if (limited) throw new RateLimitedError((limited as McpRateLimitError).retryAfterSec, "BestPrice rate limit");
     if (!found.size) throw new Error("no products found");
 
-    const now = new Date().toISOString();
+    const nowMs = Date.now(); const now = new Date(nowMs).toISOString();
     const scored = (await mapPool([...found.values()].slice(0, MAX_PRODUCTS), 3, p => guard(async () => {
       const h = await client.callJson<History>("get_price_history", { product_id: p.product_id, period_days: 30 });
       const w = h.window_stats?.find(x => x.days === 180); const price = h.current_price ?? p.price_from!;
@@ -85,6 +118,6 @@ export const bestprice: Provider = {
       url: p.bestprice_url ?? "https://www.bestprice.gr", imageUrl: p.image_url ?? null,
       verify: `BestPrice MCP: compare_offers(product_id="${p.product_id}") and get_price_history; no cart tool, hand the link to the user`, fetchedAt: now,
     })).filter(d => d.category !== "accessories");
-    return { deals };
+    return { deals: mergeRecent(deals, previous, nowMs) };
   },
 };
