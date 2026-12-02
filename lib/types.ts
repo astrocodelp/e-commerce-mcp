@@ -13,10 +13,12 @@ export type SourceInfo = {
   id: string; name: string; kind: "marketplace" | "comparison"; homepage: string;
   /** true when agents can build a cart through that source's own connector; false = hand the link to the human. */
   cart: boolean; status: SourceStatus; count: number; updatedAt: string | null; note?: string;
+  /** Set while the source is paused (rate limit, failed refresh, or a slow source's refresh interval): earliest next fetch, ISO. */
+  nextRetryAt?: string;
 };
 export type Snapshot = { updatedAt: string; deals: Deal[]; campaigns: Campaign[]; sources: SourceInfo[] };
 /** What one provider produced on its own. */
-export type ProviderSnapshot = { updatedAt: string; deals: Deal[]; campaigns: Campaign[]; status: SourceStatus };
+export type ProviderSnapshot = { updatedAt: string; deals: Deal[]; campaigns: Campaign[]; status: SourceStatus; nextRetryAt?: string };
 
 export const CATEGORY_LABELS: Record<string, string> = {
   smartphones: "Smartphones", audio: "Headphones & audio", tv: "TVs", laptops: "Laptops", smartwatches: "Smartwatches",
