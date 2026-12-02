@@ -80,3 +80,33 @@ test("bestprice: a 429 becomes RateLimitedError with the Retry-After value and s
   const err = await run().then(() => null, (e: unknown) => e);
   assert.ok(err instanceof RateLimitedError); assert.equal((err as { retryAfterSec: number }).retryAfterSec, 600); assert.ok(calls <= 6);
 });
+
+// --- BestPrice: query rotation and accumulation ---
+// (dynamic access via `provider`: a static import would load the module before BESTPRICE_MCP_URL is set above)
+const bp = (id: string, ageH: number, now: number, pct = 10) => ({ id: `bestprice:${id}`, discountPct: pct, fetchedAt: new Date(now - ageH * 3_600_000).toISOString() }) as never as import("../lib/types").Deal;
+
+test("bestprice: queries are unique and split into full slices", () => {
+  const { QUERIES, SLICE_SIZE } = provider;
+  assert.equal(QUERIES.length, 48); assert.equal(new Set(QUERIES).size, 48); assert.equal(QUERIES.length % SLICE_SIZE, 0);
+});
+test("bestprice: slice is stable within a 6h window, rotates between windows and covers every query", () => {
+  const { QUERIES, SLICE_SIZE, WINDOW_MS, pickSlice } = provider;
+  const t = 1_800_000_000_000; const w = Math.floor(t / WINDOW_MS) * WINDOW_MS;
+  assert.deepEqual(pickSlice(QUERIES, w), pickSlice(QUERIES, w + WINDOW_MS - 1));
+  const seen = new Set<string>();
+  for (let i = 0; i < 3; i++) { const s = pickSlice(QUERIES, w + i * WINDOW_MS); assert.equal(s.length, SLICE_SIZE); s.forEach(q => seen.add(q)); }
+  assert.equal(seen.size, QUERIES.length);
+  assert.deepEqual(pickSlice(QUERIES, w), pickSlice(QUERIES, w + 3 * WINDOW_MS));
+});
+test("bestprice: mergeRecent keeps young previous deals, drops old ones, newest wins per id, respects the cap", () => {
+  const { mergeRecent } = provider;
+  const now = Date.parse("2026-12-02T12:00:00Z"); const day = 24 * 3_600_000;
+  const fresh = [bp("a", 0, now, 20), bp("b", 0, now)];
+  const prev = [bp("a", 6, now, 5), bp("c", 7, now), bp("old", 25, now), bp("d", 23, now)];
+  const out = mergeRecent(fresh, prev, now, day, 200);
+  assert.deepEqual(out.map(d => d.id).sort(), ["bestprice:a", "bestprice:b", "bestprice:c", "bestprice:d"]);
+  assert.equal(out.find(d => d.id === "bestprice:a")!.discountPct, 20);
+  assert.equal(mergeRecent(fresh, prev, now, day, 2).length, 2);
+  assert.deepEqual(mergeRecent(fresh, undefined, now, day, 200).length, 2);
+  assert.equal(mergeRecent([], prev, now, day, 200).some(d => d.id === "bestprice:old"), false);
+});

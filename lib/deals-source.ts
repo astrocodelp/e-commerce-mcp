@@ -41,7 +41,8 @@ async function providerSnapshot(id: string): Promise<ProviderSnapshot> {
   };
   let nextRetryAt: string | undefined;
   try {
-    const data = await p.fetchDeals({ signal: AbortSignal.timeout(p.timeoutMs ?? 45_000) });
+    const previous = (await readProviderBlob(id))?.deals;
+    const data = await p.fetchDeals({ signal: AbortSignal.timeout(p.timeoutMs ?? 45_000), previous });
     if (data.deals.length >= (p.minDeals ?? 5)) {
       if (every === 3600) cacheLife("deals"); else cacheLife({ stale: 300, revalidate: every, expire: Math.max(86400, every * 2) });
       const live = { updatedAt: new Date().toISOString(), deals: data.deals, campaigns: data.campaigns ?? [] };
