@@ -1,4 +1,5 @@
 import { del, list, put } from "@vercel/blob";
+import type { Cooldown } from "./cooldown";
 import { seal, unseal } from "./crypto";
 import type { Campaign, Deal } from "./types";
 
@@ -26,6 +27,16 @@ export async function readProviderBlob(id: string): Promise<Stored | null> {
 export async function writeProviderBlob(id: string, s: Stored) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return;
   await put(`deals/${id}.json`, JSON.stringify(s), { access: "public", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 });
+}
+
+/** Per-provider cooldown (public blob `cooldown/<id>.json`, only `{ until, reason }`). Fails open: no token or any error = no cooldown. */
+export async function readCooldown(id: string): Promise<Cooldown | null> {
+  const b = base(); if (!b) return null;
+  try { const r = await fetch(`${b}/cooldown/${id}.json`, { cache: "no-store" }); return r.ok ? ((await r.json()) as Cooldown) : null; } catch { return null; }
+}
+export async function writeCooldown(id: string, c: Cooldown) {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return;
+  await put(`cooldown/${id}.json`, JSON.stringify(c), { access: "public", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 });
 }
 
 /** OAuth credentials: AES-GCM encrypted, stored under an unguessable blob path. */
